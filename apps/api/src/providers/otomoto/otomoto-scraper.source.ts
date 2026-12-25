@@ -210,7 +210,7 @@ export class OtomotoScraperSource implements ListingSource {
     if (criteria.make) set('filter_enum_make', slugify(criteria.make));
     if (criteria.model) set('filter_enum_model', slugify(criteria.model));
     if (criteria.generation) set('filter_enum_generation', slugify(criteria.generation));
-    if (criteria.query) url.searchParams.set('search[filter_enum_damage]', '');
+    set('q', criteria.query?.trim());
 
     set('filter_float_year:from', criteria.yearFrom);
     set('filter_float_year:to', criteria.yearTo);
