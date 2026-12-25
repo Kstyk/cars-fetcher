@@ -84,9 +84,11 @@ const FUEL_MAP: Record<string, FuelType> = {
   HYBRID: 'hybrid',
   HYBRID_GASOLINE: 'hybrid',
   HYBRID_DIESEL: 'hybrid',
+  DIESEL_HYBRID: 'hybrid',
   PLUGIN_HYBRID: 'plugin_hybrid',
   PLUG_IN_HYBRID: 'plugin_hybrid',
   ELECTRIC: 'electric',
+  EV: 'electric',
   HYDROGEN: 'hydrogen',
 };
 
@@ -94,20 +96,24 @@ const BODY_MAP: Record<string, BodyType> = {
   SEDAN: 'sedan',
   HATCHBACK: 'hatchback',
   COMPACT: 'hatchback',
+  LIFTBACK: 'hatchback',
   COMBI: 'wagon',
   ESTATE: 'wagon',
   KOMBI: 'wagon',
   SUV: 'suv',
+  CROSSOVER: 'suv',
   COUPE: 'coupe',
   CABRIO: 'convertible',
   CONVERTIBLE: 'convertible',
   MINIVAN: 'minivan',
   VAN: 'van',
   PICKUP: 'pickup',
+  PICK_UP: 'pickup',
 };
 
 /** These arrive as Polish display text, not codes. */
 const GEARBOX_TEXT_MAP: Record<string, Gearbox> = {
+  automat: 'automatic',
   automatyczna: 'automatic',
   manualna: 'manual',
   'polautomatyczna': 'semi_automatic',
@@ -116,6 +122,8 @@ const GEARBOX_TEXT_MAP: Record<string, Gearbox> = {
 
 const DRIVE_TEXT_MAP: Record<string, DriveType> = {
   '4x4': 'awd',
+  'naped-na-przednia-os': 'fwd',
+  'naped-na-tylna-os': 'rwd',
   'na-przednie-kola': 'fwd',
   'na-tylne-kola': 'rwd',
   'przedni': 'fwd',
@@ -387,6 +395,9 @@ function matchesCriteria(
   }
   if (criteria.bodyTypes?.length && listing.bodyType) {
     if (!criteria.bodyTypes.includes(listing.bodyType)) return false;
+  }
+  if (criteria.driveTypes?.length && listing.driveType) {
+    if (!criteria.driveTypes.includes(listing.driveType)) return false;
   }
 
   const floor = env.SCRAPER_MIN_PRICE_PLN;

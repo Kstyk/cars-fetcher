@@ -91,7 +91,9 @@ export async function runGroup(
 
 /**
  * Executes one filter: pages through the provider, ingests each page, then
- * retires listings the provider no longer returns.
+ * retires listings the provider no longer returns - but only when every page
+ * was read. A run cut short by FETCH_MAX_PAGES has not seen the rest of the
+ * results, so absence from it says nothing about whether a car was sold.
  */
 export async function runFilter(
   filter: Filter,
@@ -138,6 +140,7 @@ export async function runFilter(
       throw new Error(`Dostawca ${filter.provider} nie jest skonfigurowany`);
     }
 
+    let sawAllResults = false;
     for (let page = 1; page <= env.FETCH_MAX_PAGES; page += 1) {
       const searchResult = await source.search(filter, {
         page,
@@ -163,10 +166,18 @@ export async function runFilter(
         }
       }
 
-      if (!searchResult.hasNextPage || searchResult.items.length === 0) break;
+      if (!searchResult.hasNextPage) {
+        sawAllResults = true;
+        break;
+      }
+      // Adapters filter locally, so an empty page can still have more behind it:
+      // stop paging, but do not treat the results as exhausted.
+      if (searchResult.items.length === 0) break;
     }
 
-    result.deactivated = await deactivateStaleListings(filter.id, runStartedAt);
+    if (sawAllResults) {
+      result.deactivated = await deactivateStaleListings(filter.id, runStartedAt);
+    }
   } catch (err) {
     result.status = 'failed';
     result.error = err instanceof Error ? err.message : String(err);
